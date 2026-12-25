@@ -418,7 +418,7 @@ jobs:
 
   passesManualReview:
     needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, requireSubmitterManualApproval3, commitScanResults, createPullRequest]
-    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') && (needs.requireSubmitterManualApproval3.result == 'success' || needs.requireSubmitterManualApproval3.result == 'skipped') }}
+    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval3.result == 'success' || needs.requireSecurityManualApproval3.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - name: Confirm manual review passed
@@ -426,7 +426,7 @@ jobs:
 
   failsManualReview:
     needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, requireSubmitterManualApproval3, ensureDiscussionExists]
-    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure' || needs.requireSubmitterManualApproval3.result == 'failure') }}
+    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval3.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
