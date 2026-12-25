@@ -406,17 +406,29 @@ jobs:
         run: echo "Manual approval performed from junior review group"
 
   passesManualReview:
-    needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, commitScanResults, createPullRequest]
-    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') }}
+    needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, requireNvaccessManualApproval, commitScanResults, createPullRequest]
+    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') && (needs.requireNvaccessManualApproval.result == 'success' || needs.requireNvaccessManualApproval.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - name: Confirm manual review passed
         run: echo "Passed manual review"
 
-  failsManualReview:
-    needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, ensureDiscussionExists]
-    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure' || needs.requireSubmitterManualApproval2.result == 'failure') }}
+  requireNvaccessManualApproval:
+    needs: [requireSubmitterManualApproval, requireSubmitterManualApproval2]
+    # Require a manual approval from NV Access if reviewers groups disagree on the submitter's approval, and only if both reviews have completed
+    if: ${{ always() && (needs.requireSubmitterManualApproval.result != needs.requireSubmitterManualApproval2.result) && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'failure') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'failure') }}
     runs-on: ubuntu-latest
+    environment:
+      name: nvaccessSubmittersReview
+    steps:
+      - name: Confirm approval
+        run: echo "Manual approval performed from NV Access review group"
+
+  failsManualReview:
+    needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireNvaccessManualApproval, ensureDiscussionExists]
+    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || (needs.requireSubmitterManualApproval.result == 'failure' && needs.requireNvaccessManualApproval.result != 'success')) }}
+    runs-on: ubuntu-latest
+
     permissions:
       actions: read
       contents: write
@@ -500,7 +512,7 @@ jobs:
     # use linux instead.
     runs-on: ubuntu-latest
     if: ${{ always() && needs.passesManualReview.result == 'success' && needs.getAddonId.result == 'success' && needs.createPullRequest.result == 'success' && needs.ensureDiscussionExists.result == 'success' }}
-    needs: [getAddonId, passesManualReview, createPullRequest, requireSubmitterManualApproval, requireSubmitterManualApproval2, virusTotal-analysis, ensureDiscussionExists]
+    needs: [getAddonId, passesManualReview, createPullRequest, requireSubmitterManualApproval, requireNvaccessManualApproval, virusTotal-analysis, ensureDiscussionExists]
     permissions:
       contents: write
       pull-requests: write
@@ -520,7 +532,7 @@ jobs:
         git fetch origin master
         git merge origin/master --no-edit
     - name: Add add-on ID and submitter to JSON file
-      if: ${{ needs.requireSubmitterManualApproval.result == 'success' && needs.requireSubmitterManualApproval2.result == 'success' }}
+      if: ${{ needs.requireSubmitterManualApproval.result == 'success' || needs.requireNvaccessManualApproval.result == 'success' }}
       run: |
         jqCode="
         .[\"${{ inputs.issueAuthorId }}\"].addons |= (
@@ -538,7 +550,7 @@ jobs:
         rm submitters.old.json
         exit $jqExitCode
     - name: Commit submitters.json changes
-      if: ${{ needs.requireSubmitterManualApproval.result == 'success' && needs.requireSubmitterManualApproval2.result == 'success' }}
+      if: ${{ needs.requireSubmitterManualApproval.result == 'success' || needs.requireNvaccessManualApproval.result == 'success' }}
       run: |
         git add submitters.json
         if git diff --staged --quiet; then
