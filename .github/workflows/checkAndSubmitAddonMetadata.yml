@@ -405,14 +405,6 @@ jobs:
       - name: Confirm approval
         run: echo "Manual approval performed from junior review group"
 
-  passesManualReview:
-    needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, requireNvaccessManualApproval, commitScanResults, createPullRequest]
-    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') && (needs.requireNvaccessManualApproval.result == 'success' || needs.requireNvaccessManualApproval.result == 'skipped') }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Confirm manual review passed
-        run: echo "Passed manual review"
-
   requireNvaccessManualApproval:
     needs: [requireSubmitterManualApproval, requireSubmitterManualApproval2]
     # Require a manual approval from NV Access if reviewers groups disagree on the submitter's approval, and only if both reviews have completed
@@ -423,6 +415,14 @@ jobs:
     steps:
       - name: Confirm approval
         run: echo "Manual approval performed from NV Access review group"
+
+  passesManualReview:
+    needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireNvaccessManualApproval, commitScanResults, createPullRequest]
+    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.nvAccessManualApproval.result == 'success' || (needs.submitterManualApproval.result == 'success' || needs.submitterManualApproval.result == 'skipped'))  }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm manual review passed
+        run: echo "Passed manual review"
 
   failsManualReview:
     needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireNvaccessManualApproval, ensureDiscussionExists]
