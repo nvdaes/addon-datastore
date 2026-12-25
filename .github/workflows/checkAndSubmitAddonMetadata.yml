@@ -395,8 +395,8 @@ jobs:
         run: echo "Manual approval performed from senior review group"
 
   requireSubmitterManualApproval2:
-    needs: [verifySubmitter, createPullRequest]
-    if: ${{ always() && (needs.verifySubmitter.result == 'failure') && (needs.createPullRequest.result == 'success') }}
+    needs: [verifySubmitter, createPullRequest, requireSubmitterManualApproval]
+    if: ${{ always() && (needs.verifySubmitter.result == 'failure') && (needs.createPullRequest.result == 'success') && (needs.requireSubmitterManualApproval.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment:
       # Require a manual deployment approval if manual approval is required for the submitter
