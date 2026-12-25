@@ -425,8 +425,8 @@ jobs:
         run: echo "Passed manual review"
 
   failsManualReview:
-    needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, ensureDiscussionExists]
-    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure' || (needs.requireSubmitterManualApproval2.result == 'failure' && needs.requireSubmitterManualApproval3.result == 'failure')) }}
+    needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, requireSubmitterManualApproval3, ensureDiscussionExists]
+    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure' || needs.requireSubmitterManualApproval3.result == 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
