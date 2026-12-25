@@ -418,7 +418,7 @@ jobs:
 
   passesManualReview:
     needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireNvaccessManualApproval, commitScanResults, createPullRequest]
-    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireNvaccessManualApproval.result == 'success' || (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped'))  }}
+    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireNvaccessManualApproval.result == 'success' || (needs.requireNvaccessManualApproval.result == 'skipped' && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped'))) }}
     runs-on: ubuntu-latest
     steps:
       - name: Confirm manual review passed
@@ -426,7 +426,7 @@ jobs:
 
   failsManualReview:
     needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireNvaccessManualApproval, ensureDiscussionExists]
-    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || (needs.requireNvaccessManualApproval.result == 'failure' || (needs.requireSubmitterManualApproval.result == 'failure' && needs.requireNvaccessManualApproval.result != 'success'))) }}
+    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireNvaccessManualApproval.result == 'failure' || (needs.requireNvaccessManualApproval.result == 'skipped' && needs.requireSubmitterManualApproval.result == 'failure')) }}
     runs-on: ubuntu-latest
 
     permissions:
