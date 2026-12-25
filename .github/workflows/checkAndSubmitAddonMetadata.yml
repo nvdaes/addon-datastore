@@ -405,9 +405,20 @@ jobs:
       - name: Confirm approval
         run: echo "Manual approval performed from junior review group"
 
+  requireSubmitterManualApproval3:
+    needs: [verifySubmitter, createPullRequest]
+    if: ${{ always() && (needs.verifySubmitter.result == 'failure') && (needs.createPullRequest.result == 'success') }}
+    runs-on: ubuntu-latest
+    environment:
+      # Require a manual deployment approval if manual approval is required for the submitter
+      name: submitterReview3
+    steps:
+      - name: Confirm approval
+        run: echo "Manual approval performed from NV Access review group"
+
   passesManualReview:
-    needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, commitScanResults, createPullRequest]
-    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') }}
+    needs: [requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, requireSubmitterManualApproval3, commitScanResults, createPullRequest]
+    if: ${{ always() && (needs.createPullRequest.result == 'success') && (needs.commitScanResults.result == 'success' || needs.commitScanResults.result == 'skipped') && (needs.requireSecurityManualApproval.result == 'success' || needs.requireSecurityManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval.result == 'success' || needs.requireSubmitterManualApproval.result == 'skipped') && (needs.requireSubmitterManualApproval2.result == 'success' || needs.requireSubmitterManualApproval2.result == 'skipped') && (needs.requireSubmitterManualApproval3.result == 'success' || needs.requireSubmitterManualApproval3.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - name: Confirm manual review passed
@@ -415,7 +426,7 @@ jobs:
 
   failsManualReview:
     needs: [createPullRequest, requireSecurityManualApproval, requireSubmitterManualApproval, requireSubmitterManualApproval2, ensureDiscussionExists]
-    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure' || needs.requireSubmitterManualApproval2.result == 'failure') }}
+    if: ${{ always() && (needs.requireSecurityManualApproval.result == 'failure' || needs.requireSubmitterManualApproval.result == 'failure' || (needs.requireSubmitterManualApproval2.result == 'failure' && needs.requireSubmitterManualApproval3.result == 'failure')) }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
